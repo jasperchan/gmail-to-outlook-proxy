@@ -2,6 +2,7 @@ import {
   ArrowRight,
   AlertCircle,
   CalendarClock,
+  CircleCheck,
   Server,
   Github,
 } from "lucide-react";
@@ -173,8 +174,9 @@ export default function Home() {
 
         <div className="mt-8 bg-white rounded-2xl shadow-xl p-8">
           <div className="flex items-start space-x-4">
-            <CalendarClock className="h-6 w-6 text-amber-500 flex-shrink-0 mt-1" />
-            <div className="pr-10">
+            <CalendarClock className="h-6 w-6 text-gray-400 flex-shrink-0 mt-1" />
+            {/* superseded by the update below; kept for the record */}
+            <div className="pr-10 line-through opacity-60">
               <h2 className="text-2xl font-semibold text-gray-900 mb-4">
                 Gmail Is Removing "Send mail as" in January 2027
               </h2>
@@ -208,6 +210,33 @@ export default function Home() {
                   Microsoft's SMTP settings
                 </a>
                 .
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 bg-white rounded-2xl shadow-xl p-8">
+          <div className="flex items-start space-x-4">
+            <CircleCheck className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
+            <div className="pr-10">
+              <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+                Update: Google Reversed Course
+              </h2>
+              <p className="text-gray-600 leading-relaxed">
+                On December 16, 2026, Google{" "}
+                <a
+                  className="text-blue-500"
+                  rel="noopener"
+                  target="_blank"
+                  href="https://support.google.com/mail/answer/17101213"
+                >
+                  updated its announcement
+                </a>
+                : Gmail will keep "Send mail as" for non-Gmail addresses. This
+                service keeps working as before, and you don't need to change
+                anything. Gmailify and importing mail with POP on the web are
+                still being removed in January 2027, but this service doesn't
+                use either.
               </p>
             </div>
           </div>
