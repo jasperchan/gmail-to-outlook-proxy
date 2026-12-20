@@ -39,7 +39,7 @@
     "smtp-server": "^3.13.6",
     "source-map-support": "^0.5.21",
     "sqlite": "^5.1.1",
-    "sqlite3": "^5.1.7",
+    "sqlite3": "^6.0.1",
     "throat": "^6.0.2"
   },
   "devDependencies": {
