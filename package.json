@@ -50,7 +50,7 @@
     "@types/request-promise-native": "^1.0.21",
     "@types/smtp-server": "^3.5.10",
     "concurrently": "^9.2.4",
-    "eslint": "^8",
+    "eslint": "^10",
     "eslint-config-next": "^15.5.31",
     "nodemon": "^3.1.7",
     "postcss": "^8",
