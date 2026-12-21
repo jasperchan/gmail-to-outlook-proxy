@@ -94,12 +94,29 @@ export async function exchangeForCredentials(
   code: string,
   app: MicrosoftAppRegistration
 ) {
-  const credentials = await requestToken(app, {
-    scope: loginScopes.join(" "),
-    code,
-    redirect_uri: redirectUrl,
-    grant_type: "authorization_code",
-  });
+  const res = await fetch(
+    `https://login.microsoftonline.com/${getTenant(app)}/oauth2/v2.0/token`,
+    {
+      method: "POST",
+      body: new URLSearchParams({
+        client_id: app.id,
+        scope: loginScopes.join(" "),
+        code,
+        redirect_uri: redirectUrl,
+        grant_type: "authorization_code",
+        client_secret: app.secret,
+      }),
+      signal: AbortSignal.timeout(15000),
+    }
+  );
+  if (!res.ok) {
+    // the body carries Microsoft's AADSTS code
+    throw new Error(
+      `Microsoft token request failed: ${res.status} ${await res.text()}`
+    );
+  }
+  const credentials: MicrosoftOAuthCredentials = await res.json();
+  credentials.expires = Date.now() + credentials.expires_in * 1000;
   const email = await getLoginEmail(credentials);
   delete credentials.id_token;
   return { email: await setCredentials(email, credentials, app), credentials };
@@ -126,9 +143,10 @@ async function getLoginEmail(credentials: MicrosoftOAuthCredentials) {
     : (me.mail ?? me.userPrincipalName);
 }
 
-async function requestToken(
-  app: MicrosoftAppRegistration,
-  params: Record<string, string>
+async function refreshCredentials(
+  email: string,
+  credentials: MicrosoftOAuthCredentials,
+  app: MicrosoftAppRegistration
 ) {
   const res = await fetch(
     `https://login.microsoftonline.com/${getTenant(app)}/oauth2/v2.0/token`,
@@ -136,32 +154,22 @@ async function requestToken(
       method: "POST",
       body: new URLSearchParams({
         client_id: app.id,
+        scope: scopes.join(" "),
+        refresh_token: credentials.refresh_token,
+        grant_type: "refresh_token",
         client_secret: app.secret,
-        ...params,
       }),
       signal: AbortSignal.timeout(15000),
     }
   );
-  const body = await res.text();
   if (!res.ok) {
     // the body carries Microsoft's AADSTS code
-    throw new Error(`Microsoft token request failed: ${res.status} ${body}`);
+    throw new Error(
+      `Microsoft token request failed: ${res.status} ${await res.text()}`
+    );
   }
-  const token: MicrosoftOAuthCredentials = JSON.parse(body);
+  const token: MicrosoftOAuthCredentials = await res.json();
   token.expires = Date.now() + token.expires_in * 1000;
-  return token;
-}
-
-async function refreshCredentials(
-  email: string,
-  credentials: MicrosoftOAuthCredentials,
-  app: MicrosoftAppRegistration
-) {
-  const token = await requestToken(app, {
-    scope: scopes.join(" "),
-    refresh_token: credentials.refresh_token,
-    grant_type: "refresh_token",
-  });
   token.refresh_token ??= credentials.refresh_token;
   delete token.id_token;
   await setCredentials(email, token, app);
